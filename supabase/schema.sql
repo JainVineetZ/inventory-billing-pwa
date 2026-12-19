@@ -129,6 +129,11 @@ ALTER TABLE public.bills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.purchase_bills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
 
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON public.products, public.bills, public.purchase_bills, public.store_settings
+  TO authenticated;
+
 DROP POLICY IF EXISTS "allow_all_products" ON public.products;
 DROP POLICY IF EXISTS "allow_all_bills" ON public.bills;
 DROP POLICY IF EXISTS "allow_all_purchase_bills" ON public.purchase_bills;
