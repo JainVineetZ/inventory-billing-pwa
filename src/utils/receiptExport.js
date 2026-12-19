@@ -9,6 +9,26 @@ export async function captureReceiptCanvas(element) {
     backgroundColor: '#ffffff',
     useCORS: true,
     logging: false,
+    onclone: (clonedDocument) => {
+      const receipt = element.id ? clonedDocument.getElementById(element.id) : null;
+      if (!receipt) throw new Error('Receipt preview element not found in export document.');
+
+      // html2canvas cannot parse Tailwind v4's OKLCH colors; thermal receipts are monochrome.
+      [clonedDocument.documentElement, clonedDocument.body].forEach((node) => {
+        node.style.setProperty('background-color', 'transparent', 'important');
+      });
+      [receipt, ...receipt.querySelectorAll('*')].forEach((node) => {
+        node.style.setProperty('color', '#000000', 'important');
+        node.style.setProperty('border-color', '#000000', 'important');
+        node.style.setProperty(
+          'background-color',
+          node === receipt ? '#ffffff' : 'transparent',
+          'important'
+        );
+        node.style.setProperty('box-shadow', 'none', 'important');
+        node.style.setProperty('text-shadow', 'none', 'important');
+      });
+    },
   });
 }
 
