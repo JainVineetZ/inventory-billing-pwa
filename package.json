@@ -1,0 +1,29 @@
+{
+  "name": "inventory-billing-pwa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Mobile-first company inventory, billing and AI purchase invoice PWA",
+  "scripts": {
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "html2canvas": "^1.4.1",
+    "html5-qrcode": "^2.3.9",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
