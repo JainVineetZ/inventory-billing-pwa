@@ -11,7 +11,7 @@ import {
   ArrowRight,
   PackageCheck,
 } from 'lucide-react';
-import { PACK_OPTIONS, formatINR, formatDateOnly } from '../utils/constants.js';
+import { PACK_OPTIONS, DEFAULT_GEMINI_MODEL, formatINR, formatDateOnly } from '../utils/constants.js';
 import { extractPurchaseBillWithGemini, findBestProductMatch } from '../utils/geminiOcr.js';
 import { SAMPLE_EXTRACTED_PURCHASE } from '../data/seedProducts.js';
 
@@ -81,7 +81,7 @@ export default function PurchaseBillView({
       const extracted = await extractPurchaseBillWithGemini({
         file: selectedFile,
         apiKey: geminiApiKey,
-        model: geminiModel || 'gemini-2.5-flash',
+        model: geminiModel || DEFAULT_GEMINI_MODEL,
       });
       hydrateRows(extracted);
       notify?.('ok', `Extracted ${extracted.items.length} items using Gemini Vision!`);

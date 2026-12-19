@@ -13,6 +13,21 @@ export const DEFAULT_PACK_TYPES = [
   { label: 'Box/Carton', multiplier: 24 },
 ];
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+export const DEPRECATED_GEMINI_MODELS = new Set([
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+]);
+
+export function resolveGeminiModel(model) {
+  const clean = String(model || '').trim();
+  if (!clean || DEPRECATED_GEMINI_MODELS.has(clean)) {
+    return DEFAULT_GEMINI_MODEL;
+  }
+  return clean;
+}
+
 export const DEFAULT_SETTINGS = {
   id: 'default',
   storeName: '',
@@ -21,7 +36,7 @@ export const DEFAULT_SETTINGS = {
   storeTagline: '',
   invoicePrefix: 'INV',
   thermalWidth: 58,
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: DEFAULT_GEMINI_MODEL,
 };
 
 export function formatINR(value, decimals = 2) {

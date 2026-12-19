@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getCloudConfig, saveCloudConfig } from '../services/dataStore.js';
+import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from '../utils/constants.js';
 
 export default function SettingsView({
   settings,
@@ -32,7 +33,7 @@ export default function SettingsView({
   const [supabaseUrl, setSupabaseUrl] = useState(initialCloud.supabaseUrl);
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(initialCloud.supabaseAnonKey);
   const [geminiApiKey, setGeminiApiKey] = useState(initialCloud.geminiApiKey);
-  const [geminiModel, setGeminiModel] = useState(initialCloud.geminiModel || 'gemini-2.5-flash');
+  const [geminiModel, setGeminiModel] = useState(resolveGeminiModel(initialCloud.geminiModel));
   const [syncBusy, setSyncBusy] = useState(false);
 
   const handleSaveStore = (e) => {
@@ -50,7 +51,7 @@ export default function SettingsView({
       supabaseUrl: supabaseUrl.trim(),
       supabaseAnonKey: supabaseAnonKey.trim(),
       geminiApiKey: geminiApiKey.trim(),
-      geminiModel: geminiModel.trim() || 'gemini-2.5-flash',
+      geminiModel: resolveGeminiModel(geminiModel),
     });
     onConfigUpdated?.();
     notify?.('ok', 'Cloud & Gemini AI settings saved on this device!');
@@ -253,8 +254,7 @@ export default function SettingsView({
                 onChange={(e) => setGeminiModel(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"
               >
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value={DEFAULT_GEMINI_MODEL}>{DEFAULT_GEMINI_MODEL} (Recommended)</option>
               </select>
             </div>
           </div>

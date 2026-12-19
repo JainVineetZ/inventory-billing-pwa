@@ -1,3 +1,5 @@
+import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from './constants.js';
+
 /**
  * Gemini Developer API OCR parser for incoming FMCG distributor purchase bills.
  * Supports images (JPG, PNG, WEBP) and PDFs via inlineData base64.
@@ -16,12 +18,13 @@ function fileToBase64(file) {
   });
 }
 
-export async function extractPurchaseBillWithGemini({ file, apiKey, model = 'gemini-2.5-flash' }) {
+export async function extractPurchaseBillWithGemini({ file, apiKey, model = DEFAULT_GEMINI_MODEL }) {
   const cleanKey = (apiKey || '').trim();
   if (!cleanKey) {
     throw new Error('Gemini API key is missing. Add it in Settings or click "Load Sample Bill" to test.');
   }
 
+  const activeModel = resolveGeminiModel(model);
   const base64Data = await fileToBase64(file);
   const mimeType = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
 
@@ -38,10 +41,6 @@ Rules:
   - "purchaseRate": purchase cost / net landing rate per SINGLE base unit/piece in INR as a number. If the invoice only shows rate per box/joint, divide it by the multiplier so purchaseRate is per base unit.
 - Also extract "supplierName", "invoiceNo", and "invoiceDate" (YYYY-MM-DD if visible).
 - Return ONLY valid JSON matching the schema.`;
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent?key=${encodeURIComponent(cleanKey)}`;
 
   const body = {
     contents: [
@@ -87,11 +86,18 @@ Rules:
     },
   };
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const callGenerate = async (targetModel) => {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      targetModel
+    )}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  };
+
+  let response = await callGenerate(activeModel);
 
   if (!response.ok) {
     let errMsg = `Gemini API error (${response.status})`;
@@ -101,7 +107,27 @@ Rules:
     } catch {
       // ignore parse error
     }
-    throw new Error(errMsg);
+
+    const shouldFallback =
+      response.status === 404 &&
+      activeModel !== DEFAULT_GEMINI_MODEL &&
+      /no longer available|not found/i.test(errMsg);
+
+    if (shouldFallback) {
+      response = await callGenerate(DEFAULT_GEMINI_MODEL);
+      if (!response.ok) {
+        let retryMsg = `Gemini API error (${response.status})`;
+        try {
+          const errJson = await response.json();
+          if (errJson?.error?.message) retryMsg = errJson.error.message;
+        } catch {
+          // ignore parse error
+        }
+        throw new Error(retryMsg);
+      }
+    } else {
+      throw new Error(errMsg);
+    }
   }
 
   const data = await response.json();

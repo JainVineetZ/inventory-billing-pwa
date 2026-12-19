@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { DEFAULT_SETTINGS, formatDateOnly } from '../utils/constants.js';
+import { DEFAULT_SETTINGS, formatDateOnly, resolveGeminiModel } from '../utils/constants.js';
 
 const STORAGE_KEY = 'inventory_billing_state_v2';
 const CLOUD_CONFIG_KEY = 'inventory_billing_cloud_config_v1';
@@ -107,7 +107,7 @@ export function getCloudConfig() {
     supabaseUrl: saved.supabaseUrl ?? import.meta.env.VITE_SUPABASE_URL ?? '',
     supabaseAnonKey: saved.supabaseAnonKey ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
     geminiApiKey: saved.geminiApiKey ?? import.meta.env.VITE_GEMINI_API_KEY ?? '',
-    geminiModel: saved.geminiModel || 'gemini-2.5-flash',
+    geminiModel: resolveGeminiModel(saved.geminiModel),
   };
 }
 
