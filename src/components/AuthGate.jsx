@@ -69,6 +69,23 @@ export default function AuthGate({ onAuthenticated, onCloudConfigured }) {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setInfo('');
+    setBusy(true);
+    try {
+      const { error: authErr } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      if (authErr) throw authErr;
+    } catch (err) {
+      setError(err?.message || 'Could not sign in with Google.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCloudSignup = async (e) => {
     e.preventDefault();
     setError('');
@@ -331,6 +348,15 @@ export default function AuthGate({ onAuthenticated, onCloudConfigured }) {
               </button>
               <button
                 type="button"
+                onClick={handleGoogleSignIn}
+                disabled={busy}
+                className="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-bold text-sm flex items-center justify-center gap-2"
+              >
+                <span aria-hidden="true" className="text-lg font-extrabold text-blue-600">G</span>
+                {busy ? 'Redirecting to Google...' : 'Continue with Google'}
+              </button>
+              <button
+                type="button"
                 onClick={() => setMode('cloud-login')}
                 className="w-full py-2 text-sky-800 hover:bg-sky-50 font-semibold text-xs rounded-xl"
               >
@@ -397,6 +423,15 @@ export default function AuthGate({ onAuthenticated, onCloudConfigured }) {
               >
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
                 {busy ? 'Signing in...' : 'Sign In'}
+              </button>
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={busy}
+                className="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 disabled:opacity-60 text-slate-800 font-bold text-sm flex items-center justify-center gap-2"
+              >
+                <span aria-hidden="true" className="text-lg font-extrabold text-blue-600">G</span>
+                {busy ? 'Redirecting to Google...' : 'Continue with Google'}
               </button>
 
               <div className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">

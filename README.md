@@ -22,6 +22,15 @@ The schema supports both a fresh database and the earlier single-company schema.
 
 Local-only mode stores records in the current browser and does not provide cloud isolation or cross-device sync.
 
+### Optional Google sign-in
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth client ID for a Web application.
+2. Add the callback URL shown on Supabase's **Authentication → Providers → Google** page to the Google client's authorized redirect URIs.
+3. Enter the Google client ID and client secret on that Supabase provider page and enable Google.
+4. In Supabase **Authentication → URL Configuration**, add each app origin that should receive sign-in redirects (for example `http://localhost:5173` and your deployed HTTPS origin).
+
+The app's **Continue with Google** button returns users to the current app origin. A first-time Google user will be asked to enter a company name in the app. Keep the Google client secret in Supabase only; never put it in frontend environment variables or GitHub.
+
 ## Import products
 
 In **Products**, choose **Import CSV**. The importer accepts the inventory export format and these columns:
